@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Amiri Prescod — embedded and biomedical systems engineering portfolio";
+export const alt = "Amiri Prescod — engineering, software, and artificial intelligence portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
                 letterSpacing: -2,
               }}
             >
-              Embedded and biomedical systems built for real-world use.
+              Building Across Hardware, Software, and Artificial Intelligence.
             </div>
             <div
               style={{
@@ -109,7 +109,7 @@ export default function OpenGraphImage() {
                 lineHeight: 1.4,
               }}
             >
-              Electrical Engineering · Biomedical Engineering M.S. Candidate · Embedded Systems · Biomedical Sensing
+              Software Engineering · AI & Machine Learning · Embedded Systems · Biomedical Engineering
             </div>
           </div>
         </div>
