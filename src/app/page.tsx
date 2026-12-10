@@ -5,10 +5,12 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import SectionHeading from "@/components/SectionHeading";
 import HomePhotoCarousel from "@/components/HomePhotoCarousel";
+import SecondaryProjectHighlight from "@/components/SecondaryProjectHighlight";
 import { projects } from "@/lib/projects";
 
 export default function HomePage() {
   const featuredProject = projects.find((project) => project.featured);
+  const secondaryProject = projects.find((project) => project.secondaryFeatured);
 
   return (
     <Container>
@@ -21,12 +23,11 @@ export default function HomePage() {
         </p>
 
         <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">
-          Building <span className="text-blue-400">embedded and biomedical systems</span>{" "}
-          that turn <span className="text-blue-400">sensor data</span> into reliable, real-world tools.
+          Building Across <span className="text-blue-400">Hardware, Software, and Artificial Intelligence.</span>
         </h1>
 
         <p className="mt-4 max-w-2xl text-zinc-300 leading-relaxed">
-          I design embedded and sensing systems for healthcare and real-world applications, with experience spanning hardware integration, signal acquisition, web and mobile development, software, and data analysis.
+          My work spans software engineering, applied AI, embedded systems, and biomedical technology. I enjoy designing, developing, and evaluating systems that solve real-world problems across disciplines.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -49,16 +50,16 @@ export default function HomePage() {
 
         <div className="mt-8 flex flex-wrap gap-2">
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200">
-            Embedded + Sensors
+            Software Engineering
           </span>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200">
-            Biomedical Devices
+            AI & Machine Learning
           </span>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200">
-            Data + ML Foundations
+            Embedded Systems
           </span>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200">
-            Athlete Mindset: Iteration & Discipline
+            Biomedical Engineering
           </span>
         </div>
       </section>
@@ -122,6 +123,12 @@ export default function HomePage() {
         </section>
       ) : null}
 
+      {secondaryProject ? (
+        <div className="mt-4">
+          <SecondaryProjectHighlight project={secondaryProject} />
+        </div>
+      ) : null}
+
       {/* TECHNICAL FOCUS: concise capability overview */}
       <section className="mt-14">
         <SectionHeading
@@ -129,25 +136,44 @@ export default function HomePage() {
           subtitle="A concise overview of the disciplines that connect my projects and engineering work."
         />
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
+            <h3 className="font-semibold tracking-tight">Software Engineering</h3>
+            <p className="mt-2 flex-1 text-sm text-zinc-300 leading-relaxed">
+              Backend development, APIs, databases, system architecture, and web and mobile applications.
+            </p>
+            <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-zinc-400">
+              Track & Field Training App · AFA Staffing Platform
+            </p>
+          </div>
+
+          <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
+            <h3 className="font-semibold tracking-tight">AI & Machine Learning</h3>
+            <p className="mt-2 flex-1 text-sm text-zinc-300 leading-relaxed">
+              Deep learning, computer vision, AI agents, transfer learning, and model evaluation.
+            </p>
+            <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-zinc-400">
+              ACL Classification · Company Snapshot · Job Intelligence Platform
+            </p>
+          </div>
+
+          <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
             <h3 className="font-semibold tracking-tight">Embedded Systems</h3>
-            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-              ESP32 development, finite state machines, real-time control, peripheral integration, and hardware-software coordination.
+            <p className="mt-2 flex-1 text-sm text-zinc-300 leading-relaxed">
+              Microcontrollers, firmware, real-time control, communication protocols, and hardware integration.
+            </p>
+            <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-zinc-400">
+              ESP32 Elevator · Alarm Clock · Security System
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
-            <h3 className="font-semibold tracking-tight">Biomedical Sensing</h3>
-            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-              fNIRS, heart rate and SpO₂ sensing, IMUs, signal quality, and wearable medical-device prototyping.
+          <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
+            <h3 className="font-semibold tracking-tight">Biomedical Engineering</h3>
+            <p className="mt-2 flex-1 text-sm text-zinc-300 leading-relaxed">
+              Medical-device prototyping, physiological sensing, biomedical signal processing, and research.
             </p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition-colors">
-            <h3 className="font-semibold tracking-tight">Software and Data</h3>
-            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-              Python, React Native, Supabase, computer vision, data processing, and web and mobile application development.
+            <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-zinc-400">
+              fNIRS Research · Medical Monitoring Device
             </p>
           </div>
         </div>
@@ -163,7 +189,7 @@ export default function HomePage() {
             Have an engineering opportunity or project in mind?
           </h2>
           <p className="mt-3 text-zinc-300 leading-relaxed">
-            I&apos;m interested in work involving embedded systems, biomedical sensing, software, and healthcare technology.
+            I&apos;m interested in opportunities across software engineering, AI and machine learning, embedded systems, and biomedical technology.
           </p>
         </div>
         <a

@@ -31,6 +31,10 @@ export const metadata: Metadata = {
     "ESP32",
     "computer vision",
     "React Native",
+    "software engineering",
+    "backend development",
+    "machine learning",
+    "applied AI",
     "engineering portfolio",
   ],
   alternates: {
@@ -84,6 +88,10 @@ const personStructuredData = {
     name: "Villanova University",
   },
   knowsAbout: [
+    "Software engineering",
+    "Backend development",
+    "Machine learning",
+    "Applied AI",
     "Embedded systems",
     "Biomedical sensing",
     "Medical-device prototyping",

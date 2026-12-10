@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
+import { AclMriHighlights, AclMriEvaluation } from "@/components/AclMriEvaluation";
 import { demoSlugs, getProjectBySlug, getProjectLinkLabel } from "@/lib/projects";
 
 const architectureDiagrams: Record<
@@ -70,6 +71,7 @@ export default async function ProjectCaseStudyPage({
   const architectureDiagram = project.slug
     ? architectureDiagrams[project.slug]
     : undefined;
+  const isAclMriProject = project.slug === "acl-tear-classification-knee-mri";
   const isJobIntelligenceProject =
     project.slug === "personal-job-intelligence-platform";
   const snapshotItems = [
@@ -145,6 +147,8 @@ export default async function ProjectCaseStudyPage({
           ) : null}
         </div>
       </section>
+
+      {isAclMriProject ? <AclMriHighlights /> : null}
 
       {isJobIntelligenceProject ? (
         <section className="mt-8 rounded-3xl border border-blue-400/20 bg-gradient-to-br from-blue-500/10 via-white/5 to-white/0 p-7 md:p-8">
@@ -237,7 +241,7 @@ export default async function ProjectCaseStudyPage({
             <section className="mt-14">
               <p className="text-xs uppercase tracking-wider text-zinc-400">Case study</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
-                Engineering progression and roadmap
+                {project.caseStudy.sectionHeading ?? "Engineering progression and roadmap"}
               </h2>
               <div className="mt-6 space-y-5">
                 {project.caseStudy.sections.map((section, index) => (
@@ -275,11 +279,29 @@ export default async function ProjectCaseStudyPage({
                         </ul>
                       ) : null}
                     </div>
+
+                    {section.figure ? (
+                      <figure className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-2 sm:p-3">
+                        <Image
+                          src={section.figure.src}
+                          alt={section.figure.alt}
+                          width={section.figure.width}
+                          height={section.figure.height}
+                          sizes="(max-width: 768px) 100vw, 1050px"
+                          className="mx-auto h-auto w-full max-w-4xl rounded-xl"
+                        />
+                        <figcaption className="px-2 pt-3 pb-1 text-xs leading-relaxed text-zinc-500">
+                          {section.figure.caption}
+                        </figcaption>
+                      </figure>
+                    ) : null}
                   </article>
                 ))}
               </div>
             </section>
           ) : null}
+
+          {isAclMriProject ? <AclMriEvaluation availabilityNote={project.availabilityNote} /> : null}
 
           {project.caseStudy.note ? (
             <section className="mt-10 rounded-2xl border border-amber-300/15 bg-amber-300/5 p-6">

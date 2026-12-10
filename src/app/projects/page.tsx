@@ -4,6 +4,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import SectionHeading from "@/components/SectionHeading";
 import ProjectCard from "@/components/ProjectCard";
+import SecondaryProjectHighlight from "@/components/SecondaryProjectHighlight";
 import { getProjectLinkLabel, projects } from "@/lib/projects";
 
 const selectedProjectTitles = [
@@ -18,7 +19,8 @@ const selectedProjectTitles = [
 
 export default function ProjectsPage() {
   const featured = projects.find((project) => project.featured);
-  const rest = projects.filter((project) => !project.featured);
+  const secondary = projects.find((project) => project.secondaryFeatured);
+  const rest = projects.filter((project) => !project.featured && project !== secondary);
   const selected = selectedProjectTitles.flatMap((title) => {
     const project = rest.find((item) => item.title === title);
     return project ? [project] : [];
@@ -32,7 +34,7 @@ export default function ProjectsPage() {
       <SectionHeading
         level="h1"
         title="Projects"
-        subtitle="A selection of technical work across biomedical devices, embedded systems, computer vision, and software development."
+        subtitle="A selection of technical work across biomedical devices, embedded systems, machine learning, computer vision, and software development."
       />
 
       {featured ? (
@@ -129,6 +131,12 @@ export default function ProjectsPage() {
             </aside>
           </div>
         </section>
+      ) : null}
+
+      {secondary ? (
+        <div className="mb-14">
+          <SecondaryProjectHighlight project={secondary} />
+        </div>
       ) : null}
 
       <section>
