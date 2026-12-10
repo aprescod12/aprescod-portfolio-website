@@ -2,11 +2,20 @@
 
 export type ProjectLinkType = "code" | "report" | "demo" | "external";
 
+export type ProjectFigure = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+};
+
 export type ProjectCaseStudySection = {
   title: string;
   body?: string;
   bullets?: string[];
   eyebrow?: string;
+  figure?: ProjectFigure;
 };
 
 export type ProjectCaseStudy = {
@@ -14,6 +23,7 @@ export type ProjectCaseStudy = {
   engineeringFocus: string[];
   systemDetails: string[];
   sections?: ProjectCaseStudySection[];
+  sectionHeading?: string;
   note?: string;
 };
 
@@ -34,6 +44,8 @@ export type Project = {
   impact?: string;
   collaborated?: string;
   featured?: boolean;
+  secondaryFeatured?: boolean;
+  cardImage?: ProjectFigure;
 
   // If present, the project card will link to /projects/[slug].
   slug?: string;
@@ -46,6 +58,129 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "ACL Tear Classification From Knee MRI",
+    slug: "acl-tear-classification-knee-mri",
+    secondaryFeatured: true,
+    description:
+      "Compared classical machine learning, multi-slice CNNs, feature fusion, and partial ResNet18 fine-tuning for exam-level ACL tear classification, reaching 0.9231 ROC-AUC on 120 held-out knee MRI examinations.",
+    category: "Biomedical Engineering · Machine Learning",
+    status: "Completed research prototype",
+    context: "ECE 8487 – Advanced Machine Learning, Villanova University",
+    year: "Fall 2026",
+    collaborated: "Josh Eckel",
+    tags: [
+      "Python", "PyTorch", "scikit-learn", "ResNet18", "Medical Imaging",
+      "Transfer Learning", "Model Evaluation",
+    ],
+    cardImage: {
+      src: "/projects/acl-mri/validation-holdout.png",
+      alt: "Bar chart of internal validation and final holdout ROC-AUC for seven ACL classification models.",
+      width: 1189,
+      height: 590,
+      caption: "Original notebook output · Internal validation versus holdout ROC-AUC.",
+    },
+    availabilityNote:
+      "The technical report and Colab notebook are not verified as public. The original notebook restores saved outputs and requires the associated authorized MRI data, cached features, and checkpoints. No separate public source-code repository has been verified.",
+    caseStudy: {
+      overview:
+        "Josh Eckel and I investigated supervised, exam-level classification of anterior cruciate ligament (ACL) tears using sagittal knee MRI from Stanford's MRNet dataset. Each examination has one binary label, rather than a label for each slice. With only 904 training exams and 18.4% ACL-positive examples, the central engineering problem was learning useful representations without overfitting or mistaking high accuracy on an imbalanced dataset for successful tear detection. We compared progressively different approaches, retained a separate holdout collection, and evaluated the consequences of operating thresholds.",
+      engineeringFocus: [
+        "Constructed a standardized multi-slice MRI preprocessing and feature-extraction pipeline, comparing handcrafted intensity and gradient features with learned image representations.",
+        "Tested classical baselines, custom CNNs, pretrained feature fusion, PCA, MLPs, slice selection, attention pooling, and selective fine-tuning to understand what improved generalization.",
+        "Separated training, validation and holdout evaluation, selected thresholds on validation data, and reported discrimination, sensitivity, specificity, false positives, false negatives and bootstrap uncertainty.",
+      ],
+      systemDetails: [
+        "Stanford MRNet sagittal MRI series; one ACL label per examination",
+        "904 training exams (738 negative / 166 positive)",
+        "226 internal validation exams (184 negative / 42 positive)",
+        "120 final holdout exams (66 negative / 54 positive)",
+        "12 evenly spaced grayscale slices per exam at 224 × 224 pixels",
+        "Python, NumPy, OpenCV, scikit-image, scikit-learn, PyTorch and torchvision",
+      ],
+      sectionHeading: "Experimental progression and engineering decisions",
+      sections: [
+        {
+          eyebrow: "Data integrity",
+          title: "Standardize MRI inputs and isolate the holdout",
+          body:
+            "MRI volumes differ in slice count and intensity. We selected 12 evenly spaced sagittal slices, clipped intensities at the 1st and 99th percentiles across the selected volume, normalized and resized each slice to 224 × 224, then cached the processed arrays as uint8. The 1,130 development exams were split 80/20 using stratification and seed 42. The original MRNet 120-exam validation collection became our independent project holdout, not Stanford's hidden competition test set.",
+          bullets: [
+            "Training: 904; internal validation: 226; holdout: 120. Examination IDs were checked for overlap.",
+            "Fit scaling and PCA on training data only; use internal validation for tuning, checkpoints and threshold selection.",
+            "An always-negative classifier would score 81.6% training accuracy while detecting no tears. Weighted neural-network experiments used a positive-class weight of approximately 4.45.",
+          ],
+        },
+        {
+          eyebrow: "Classical baseline → learned features",
+          title: "Make the CNNs earn their complexity",
+          body:
+            "We began with 3,551 handcrafted HOG and intensity features per exam, using mean and standard-deviation aggregation of slice-level HOG descriptors. Regularized logistic regression and linear/RBF SVMs provided meaningful baselines. We then trained shared 2D CNN slice encoders with mean or max pooling and a deeper, regularized CNN. The CNNs did not outperform the classical baseline on internal validation, motivating transfer learning rather than simply increasing network depth.",
+          bullets: [
+            "Best classical RBF SVM: 0.8685 validation ROC-AUC; improved custom CNN: 0.7638.",
+            "Original mean-pooling and max-pooling CNNs reached 0.7230 and 0.7182 validation ROC-AUC, respectively.",
+            "The limited labeled training set made learning visual representations from scratch challenging.",
+          ],
+          figure: {
+            src: "/projects/acl-mri/cnn-learning-curves.png",
+            alt: "Validation ROC-AUC across epochs for the three custom CNNs, compared with classical model baselines.",
+            width: 855,
+            height: 525,
+            caption: "Original notebook learning curves: the classical baselines remained ahead of the CNNs trained from scratch.",
+          },
+        },
+        {
+          eyebrow: "Transfer learning",
+          title: "Combine pretrained and handcrafted representations",
+          body:
+            "To reuse established image filters, we repeated each grayscale MRI slice across three channels, applied ImageNet normalization, and extracted 512 features using a frozen ResNet18. Mean and max pooling across all 12 slices produced 1,024 pretrained exam features. Combining these with the handcrafted features yielded a 4,575-dimensional vector; regularized logistic regression on this representation achieved 0.8907 validation ROC-AUC.",
+          bullets: [
+            "512 features per slice → 1,024 pooled ResNet18 features per exam.",
+            "1,024 learned features + 3,551 handcrafted features → 4,575-dimensional fusion vector.",
+            "A relatively simple classifier with a strong feature representation outperformed the custom CNNs on validation.",
+          ],
+        },
+        {
+          eyebrow: "Ablations and generalization",
+          title: "Test whether more features, slices or model capacity actually help",
+          body:
+            "With more features than training examples, overfitting was a concern. We compared PCA dimensions, MLPs with dropout, full versus cropped image views, alternative slice subsets and learned attention. PCA retained much of the discrimination at a fraction of the input dimension; greater neural-network flexibility did not consistently improve validation performance.",
+          bullets: [
+            "PCA-128 logistic regression: 0.8825 validation ROC-AUC with training AUC 0.9098, versus 0.9910 training AUC for full fusion.",
+            "PCA-128 MLP: 0.8883 validation AUC; learned attention: 0.7940 versus 0.8175 for max pooling in the same attention comparison.",
+            "A frozen-feature ablation found central eight full-view slices (0.8495) slightly ahead of all 12 (0.8386); the final fine-tuned model still used all 12 slices.",
+          ],
+          figure: {
+            src: "/projects/acl-mri/pca-generalization.png",
+            alt: "Training and validation ROC-AUC for PCA dimensions 32 to 512 and no PCA, illustrating the generalization gap.",
+            width: 989,
+            height: 490,
+            caption: "Original notebook output: increasing feature dimension widened the training–validation gap.",
+          },
+        },
+        {
+          eyebrow: "Final architecture",
+          title: "Adapt the final residual block instead of retraining everything",
+          body:
+            "We trained a small classification head on a frozen ImageNet-pretrained ResNet18, then unfroze only layer4, the final residual block. Earlier layers remained frozen and batch-normalization running statistics were kept fixed. A shared encoder processes each of the 12 slices; mean and max pooling form a 1,024-feature input to a 64-unit head with ReLU, dropout and a single output logit.",
+          bullets: [
+            "Class-weighted BCEWithLogitsLoss, AdamW, dropout, a lower learning rate for the pretrained block, and validation-AUC-based early stopping.",
+            "Validation ROC-AUC increased from 0.7682 with the frozen head to 0.8822 after partial fine-tuning.",
+            "Selected the best second-stage checkpoint at epoch 7, rather than the last epoch or highest training AUC.",
+          ],
+          figure: {
+            src: "/projects/acl-mri/fine-tuning.png",
+            alt: "Training and validation ROC-AUC during frozen-head training and partial ResNet18 fine-tuning, with best checkpoints marked.",
+            width: 1389,
+            height: 495,
+            caption: "Original notebook output: the two-stage training experiment and validation-selected checkpoints.",
+          },
+        },
+      ],
+      note:
+        "Research prototype only. The results are limited by the small cohort, repeated model selection on one internal validation split, exam-level rather than verified patient-level separation within development, sagittal-only images, different class prevalence across splits (18.4% training versus 45.0% holdout), and the absence of probability calibration and external clinical validation. Future work would require patient-level split verification where identifiers permit, external evaluation, multi-plane inputs and calibrated operating points before any clinical consideration.",
+    },
+  },
   {
     title: "Miniature fNIRS Research Platform",
     slug: "miniature-fnirs-research-platform",

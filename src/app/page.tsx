@@ -5,10 +5,12 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import SectionHeading from "@/components/SectionHeading";
 import HomePhotoCarousel from "@/components/HomePhotoCarousel";
+import SecondaryProjectHighlight from "@/components/SecondaryProjectHighlight";
 import { projects } from "@/lib/projects";
 
 export default function HomePage() {
   const featuredProject = projects.find((project) => project.featured);
+  const secondaryProject = projects.find((project) => project.secondaryFeatured);
 
   return (
     <Container>
@@ -120,6 +122,12 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+      ) : null}
+
+      {secondaryProject ? (
+        <div className="mt-4">
+          <SecondaryProjectHighlight project={secondaryProject} />
+        </div>
       ) : null}
 
       {/* TECHNICAL FOCUS: concise capability overview */}
